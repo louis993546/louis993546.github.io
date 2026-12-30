@@ -96,6 +96,7 @@ We use a custom, modular image processing plugin located under `src/plugins/` an
   - Decodes `.HEIC`/`.HEIF` originals on macOS via Apple CoreImage (`swiftc`-compiled helper cached in `os.tmpdir()`), preserving Display P3 color profiles and EXIF orientation.
   - HDR `.HEIC` files are transcoded to ISO 21496-1 Gain-Map JPEGs and routed through `processHdrImage()` (responsive `600w`–`2400w` JPEGs working in Chrome & Safari); non-HDR `.HEIC` files (and `data-sdr`) are decoded losslessly to TIFF and routed through the standard SDR AVIF/WebP/JPEG pipeline.
   - All results are keyed by the original `.HEIC` SHA-256 hash under `.image-cache/`, so warm builds skip CoreImage completely.
+  - On non-macOS machines, setting `SKIP_HEIC=1` (or `SKIP_HEIC=true`) logs a deduplicated warning and returns `null` on cache misses so local preview/writing builds succeed while leaving original `<img>` tags untouched; without the flag, builds stay strict and fail.
 
 ---
 

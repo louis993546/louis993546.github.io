@@ -63,7 +63,7 @@ async function ensureConverterBinary() {
 export async function convertHeic(inputPath, { forceSdr = false } = {}) {
   if (process.platform !== 'darwin') {
     throw new Error(
-      `Uncached HEIC file (${path.relative(process.cwd(), inputPath)}) requires macOS CoreImage for decoding. Run the build on macOS or populate .image-cache first.`
+      `Uncached HEIC file (${path.relative(process.cwd(), inputPath)}) requires macOS CoreImage for decoding. Run the build on macOS, populate .image-cache, or set SKIP_HEIC=1 for local preview.`
     );
   }
 

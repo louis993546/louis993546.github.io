@@ -12,9 +12,26 @@ const HEIC_META_CACHE_DIR = path.join('.image-cache', 'heic-meta', 'v1');
 
 // Memoize in-flight and completed work per build so repeated images across pages are only processed once
 const buildMemo = new Map();
+const warnedHeicFiles = new Set();
+
+function shouldSkipUncachedHeic() {
+  return process.env.SKIP_HEIC === '1' || process.env.SKIP_HEIC === 'true';
+}
+
+function warnSkippedHeic(inputPath) {
+  const relPath = path.relative(process.cwd(), inputPath);
+  if (warnedHeicFiles.has(relPath)) {
+    return;
+  }
+  warnedHeicFiles.add(relPath);
+  console.warn(
+    `[image-plugin] Skipping uncached HEIC (${relPath}) because SKIP_HEIC is set. Leaving original <img> tag untouched.`
+  );
+}
 
 export function clearImageMemo() {
   buildMemo.clear();
+  warnedHeicFiles.clear();
 }
 
 export async function processImage(
@@ -83,6 +100,10 @@ async function processImageInternal(inputPath, outputBaseDir, { forceSdr = false
 
       // 3. Cache miss: decode via macOS CoreImage (preserves HDR gain map or outputs lossless SDR TIFF)
       if (!knownNonHdr) {
+        if (shouldSkipUncachedHeic()) {
+          warnSkippedHeic(inputPath);
+          return null;
+        }
         const converted = await convertHeic(inputPath, { forceSdr: false });
         width = converted.width || width;
         height = converted.height || height;
@@ -104,6 +125,10 @@ async function processImageInternal(inputPath, outputBaseDir, { forceSdr = false
       }
     } else if (!fs.existsSync(cacheDir)) {
       // Forced SDR (e.g. data-sdr control) on cache miss: decode lossless SDR TIFF via CoreImage
+      if (shouldSkipUncachedHeic()) {
+        warnSkippedHeic(inputPath);
+        return null;
+      }
       const converted = await convertHeic(inputPath, { forceSdr: true });
       width = converted.width || width;
       height = converted.height || height;
