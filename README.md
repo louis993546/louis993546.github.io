@@ -31,6 +31,12 @@ npm run dev
 
 The site will be available at `http://localhost:8080`.
 
+> **Non-macOS note (Linux/Chromebook/Windows):** Uncached `.HEIC`/`.HEIF` images require macOS CoreImage to decode. For local preview/writing without macOS or a populated `.image-cache/`, run with `SKIP_HEIC=1` to warn and leave those `<img>` tags untouched:
+> ```bash
+> SKIP_HEIC=1 npm run dev
+> ```
+> (Those images won't render in Chromium-based browsers, but the rest of the site builds normally.)
+
 ### 3. Build for Production
 
 To build the optimized static assets into the `_site/` distribution folder:
